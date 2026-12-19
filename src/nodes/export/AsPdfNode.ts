@@ -6,6 +6,52 @@ import { parseFetchResult } from '../../utils/fetchResponse';
 
 declare const gravityDock: GravityDockAPI;
 
+type PrintPageSize = 'A3' | 'A4' | 'A5' | 'Legal' | 'Letter' | 'Tabloid';
+
+function normalizePageSize(raw: string): PrintPageSize {
+    const valid: PrintPageSize[] = ['A3', 'A4', 'A5', 'Legal', 'Letter', 'Tabloid'];
+    return valid.includes(raw as PrintPageSize) ? (raw as PrintPageSize) : 'A4';
+}
+
+function escapeHtmlAttr(text: string): string {
+    return text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+function buildRunningTemplate(text: string, fallbackTitle: string): string {
+    if (!text.trim()) return '<div></div>';
+    const html = escapeHtmlAttr(text)
+        .replace(/\{page\}/g, '<span class="pageNumber"></span>')
+        .replace(/\{total\}/g, '<span class="totalPages"></span>')
+        .replace(/\{title\}/g, fallbackTitle ? escapeHtmlAttr(fallbackTitle) : '<span class="title"></span>');
+    return `<div style="width:100%;font-size:9px;color:#64748b;text-align:center;padding:0 16px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;">${html}</div>`;
+}
+
+function toUint8Array(raw: any): Uint8Array {
+    if (raw instanceof Uint8Array) return raw;
+    if (raw instanceof ArrayBuffer) return new Uint8Array(raw);
+    if (ArrayBuffer.isView(raw)) return new Uint8Array(raw.buffer, raw.byteOffset, raw.byteLength);
+    if (raw && raw.type === 'Buffer' && Array.isArray(raw.data)) return new Uint8Array(raw.data);
+    return new Uint8Array(0);
+}
+
+function bytesToLatin1String(bytes: Uint8Array): string {
+    const chunkSize = 0x8000;
+    const chunks: string[] = [];
+    for (let i = 0; i < bytes.length; i += chunkSize) {
+        chunks.push(String.fromCharCode(...bytes.subarray(i, i + chunkSize)));
+    }
+    return chunks.join('');
+}
+
+function countPdfPages(latin1Pdf: string): number {
+    const matches = latin1Pdf.match(/\/Type\s*\/Page\b(?!s)/g);
+    return matches ? matches.length : 1;
+}
+
 export class AsPdfNode extends ExecuteNode {
     readonly typeId = 'web.as-pdf';
     readonly displayName = 'As PDF';
@@ -187,7 +233,10 @@ export class AsPdfNode extends ExecuteNode {
     }
 
     async evaluate(inputs: Record<string, any>, properties: Record<string, any>): Promise<Record<string, any>> {
-        let html = inputs['HTML'] != null ? String(inputs['HTML']) : '';
+        const rawHtml = inputs['HTML'];
+        let html = rawHtml != null
+            ? (typeof rawHtml === 'object' && typeof rawHtml.content === 'string' ? rawHtml.content : String(rawHtml))
+            : '';
         const url = (inputs['URL'] != null ? String(inputs['URL']) : '') || String(properties['url'] || '');
         const targetPath = (inputs['Path'] != null ? String(inputs['Path']) : '') || String(properties['filePath'] || '');
 
@@ -209,6 +258,49 @@ export class AsPdfNode extends ExecuteNode {
         }
 
         try {
+            const pdfApi = (gravityDock as any)?.document;
+            if (pdfApi && typeof pdfApi.printHtmlToPdf === 'function') {
+                const pageSize = normalizePageSize(String(properties['pageSize'] || 'A4'));
+                const landscape = String(properties['orientation'] || 'portrait').toLowerCase() === 'landscape';
+                const includeHeader = Boolean(properties['includeHeader'] ?? false);
+                const includeFooter = Boolean(properties['includeFooter'] ?? true);
+                const displayHeaderFooter = includeHeader || includeFooter;
+                const title = String(properties['title'] || '');
+                const hasCssPageRule = /@page\b/i.test(html);
+                const ptToIn = (pt: number) => Math.max(0, pt) / 72;
+
+                const rawBytes = await pdfApi.printHtmlToPdf({
+                    html,
+                    path: targetPath || undefined,
+                    pageSize,
+                    landscape,
+                    preferCSSPageSize: true,
+                    displayHeaderFooter,
+                    headerTemplate: includeHeader ? buildRunningTemplate(String(properties['headerText'] || ''), title) : '<div></div>',
+                    footerTemplate: includeFooter ? buildRunningTemplate(String(properties['footerText'] || 'Page {page} of {total}'), title) : '<div></div>',
+                    margins: hasCssPageRule
+                        ? { top: 0, bottom: 0, left: 0, right: 0 }
+                        : {
+                            top: ptToIn(Number(properties['marginTop'] ?? 36)),
+                            bottom: ptToIn(Number(properties['marginBottom'] ?? 36)),
+                            left: ptToIn(Number(properties['marginLeft'] ?? 36)),
+                            right: ptToIn(Number(properties['marginRight'] ?? 36)),
+                        },
+                });
+
+                const bytes = toUint8Array(rawBytes);
+                const pdfString = bytesToLatin1String(bytes);
+                return {
+                    'PDF': pdfString,
+                    'Path': targetPath || '',
+                    'Pages': countPdfPages(pdfString),
+                    'Size': bytes.byteLength,
+                    'Success': true,
+                    'Error': '',
+                    'Event': true
+                };
+            }
+
             const pdfResult = generatePdfFromHtml(html, {
                 pageSize: String(properties['pageSize'] || 'A4'),
                 orientation: String(properties['orientation'] || 'portrait'),
