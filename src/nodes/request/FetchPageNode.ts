@@ -19,6 +19,7 @@ const BODY_METHODS = new Set(['POST', 'PUT', 'PATCH']);
 export class FetchPageNode extends ExecuteNode {
     readonly typeId = 'web.fetch-page';
     readonly displayName = 'Fetch Page';
+    readonly description = 'Sends an HTTP request to a URL with configurable method, headers, body, and user agent, returning the body, status, and headers.';
     readonly category = WebRequestCategory;
     readonly visible = true;
 

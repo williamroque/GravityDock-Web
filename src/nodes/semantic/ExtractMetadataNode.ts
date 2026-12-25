@@ -16,6 +16,7 @@ const EMPTY_OUTPUTS = {
 export class ExtractMetadataNode extends BaseNode {
     readonly typeId = 'web.extract-metadata';
     readonly displayName = 'Extract Metadata';
+    readonly description = 'Extracts title, description, canonical URL, favicon, Open Graph, and Twitter Card metadata from HTML into a dataframe.';
     readonly category = WebSemanticCategory;
     readonly visible = true;
 

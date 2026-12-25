@@ -16,6 +16,7 @@ const EMPTY_OUTPUTS = { 'URLs': [] as string[], 'Link Data': { __arqueroData: []
 export class ExtractLinksNode extends BaseNode {
     readonly typeId = 'web.extract-links';
     readonly displayName = 'Extract Links';
+    readonly description = 'Extracts anchor links from HTML with optional filtering, deduplication, and URL resolution into a list and dataframe.';
     readonly category = WebQueryCategory;
     readonly visible = true;
 

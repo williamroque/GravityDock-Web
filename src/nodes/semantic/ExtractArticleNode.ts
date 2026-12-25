@@ -9,6 +9,7 @@ const EMPTY_OUTPUTS = { 'Text': '', 'Title': '', 'Word Count': 0 };
 export class ExtractArticleNode extends BaseNode {
     readonly typeId = 'web.extract-article';
     readonly displayName = 'Extract Article';
+    readonly description = 'Extracts the main article text, title, and word count from HTML while stripping boilerplate selectors.';
     readonly category = WebSemanticCategory;
     readonly visible = true;
 

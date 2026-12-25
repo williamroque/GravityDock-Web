@@ -55,6 +55,7 @@ function countPdfPages(latin1Pdf: string): number {
 export class AsPdfNode extends ExecuteNode {
     readonly typeId = 'web.as-pdf';
     readonly displayName = 'As PDF';
+    readonly description = 'Renders HTML content or a fetched URL into a PDF document with configurable page layout, headers, footers, and optional file save.';
     readonly category = WebExportCategory;
     readonly visible = true;
 

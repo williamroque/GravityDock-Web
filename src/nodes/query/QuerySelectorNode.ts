@@ -21,6 +21,7 @@ const EMPTY_OUTPUTS = {
 export class QuerySelectorNode extends BaseNode {
     readonly typeId = 'web.query-selector';
     readonly displayName = 'Query Selector';
+    readonly description = 'Queries HTML with a CSS selector and returns the first and all matching elements\' text, inner HTML, and match count.';
     readonly category = WebQueryCategory;
     readonly visible = true;
 

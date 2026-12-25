@@ -9,6 +9,7 @@ const EMPTY_OUTPUTS = { 'Dataframe': { __arqueroData: [] }, 'Success': false, 'R
 export class HtmlTableToDataframeNode extends ExecuteNode {
     readonly typeId = 'web.html-table-to-dataframe';
     readonly displayName = 'HTML Table to Dataframe';
+    readonly description = 'Parses an HTML table selected by CSS selector into a dataframe with optional header detection and number inference.';
     readonly category = WebStructuredCategory;
     readonly visible = true;
 

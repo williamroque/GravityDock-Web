@@ -34,6 +34,7 @@ const EMPTY_OUTPUTS = { 'Records': { __arqueroData: [] }, 'Count': 0 };
 export class SchemaScraperNode extends BaseNode {
     readonly typeId = 'web.schema-scraper';
     readonly displayName = 'Schema Scraper';
+    readonly description = 'Scrapes repeating HTML containers into a dataframe of records using a line-based field selector and attribute schema.';
     readonly category = WebStructuredCategory;
     readonly visible = true;
 

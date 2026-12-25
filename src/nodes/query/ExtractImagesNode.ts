@@ -18,6 +18,7 @@ const EMPTY_OUTPUTS = { 'Image URLs': [] as string[], 'Image Data': { __arqueroD
 export class ExtractImagesNode extends BaseNode {
     readonly typeId = 'web.extract-images';
     readonly displayName = 'Extract Images';
+    readonly description = 'Extracts image elements from HTML, resolves their URLs against a base URL, and outputs URLs and metadata as a dataframe.';
     readonly category = WebQueryCategory;
     readonly visible = true;
 

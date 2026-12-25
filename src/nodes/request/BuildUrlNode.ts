@@ -7,6 +7,7 @@ const EMPTY_OUTPUTS = { 'URL': '', 'Origin': '', 'Pathname': '', 'Search': '' };
 export class BuildUrlNode extends BaseNode {
     readonly typeId = 'web.build-url';
     readonly displayName = 'Build URL';
+    readonly description = 'Builds a URL by appending query parameters from text or a dataframe and outputs its href, origin, pathname, and search.';
     readonly category = WebRequestCategory;
     readonly visible = true;
 

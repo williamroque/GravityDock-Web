@@ -8,6 +8,7 @@ const EMPTY_OUTPUTS = { 'First Value': '', 'All Values': [] as string[], 'Count'
 export class ExtractAttributeNode extends BaseNode {
     readonly typeId = 'web.extract-attribute';
     readonly displayName = 'Extract Attribute';
+    readonly description = 'Extracts the specified attribute value from HTML elements matching a CSS selector.';
     readonly category = WebQueryCategory;
     readonly visible = true;
 
