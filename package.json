@@ -13,9 +13,14 @@
     "arquero": "^5.4.0"
   },
   "devDependencies": {
-    "@gravitydock/types": "file:../types",
+    "@gravitydock/types": "^1.6.0",
     "adm-zip": "^0.6.1",
     "esbuild": "^0.25.0",
     "typescript": "^5.7.3"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/williamroque/GravityDock-Web.git"
   }
 }

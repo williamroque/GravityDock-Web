@@ -8,5 +8,8 @@
     "net:fetch",
     "fs:read",
     "fs:write"
-  ]
+  ],
+  "author": "Gravity Dock",
+  "license": "MIT",
+  "minAppVersion": "1.1.0"
 }
